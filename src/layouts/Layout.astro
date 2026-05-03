@@ -1,0 +1,392 @@
+ve el cambio... ---
+interface Props {
+	title: string;
+	description?: string;
+}
+
+const { title, description = "Decisiones estratégicas basadas en datos e IA" } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="description" content={description} />
+		<meta name="viewport" content="width=device-width" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{title}</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Sora:wght@400;700;800&display=swap" rel="stylesheet">
+	</head>
+	<body>
+		<nav class="navbar glass">
+			<div class="container nav-container">
+				<a href="/" class="logo-lockup">
+					<div class="logo-icon-wrapper">
+						<img src="/logo-highres.jpg" alt="SDAI Logo" class="nav-logo-highres" />
+					</div>
+					<div class="logo-text-wrapper">
+						<span class="logo-name">SDAI<span class="logo-dot">CHILE</span></span>
+						<span class="logo-slogan">Security Data AI</span>
+					</div>
+				</a>
+
+				<button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">
+					<span></span>
+					<span></span>
+					<span></span>
+				</button>
+
+				<div class="nav-links" id="navLinks">
+					<a href="/quienes-somos">Nosotros</a>
+					<a href="/data">Gobernanza</a>
+					<a href="/seguridad">Seguridad</a>
+					<a href="/ai">IA</a>
+					<a href="#contacto" class="btn-nav">Contacto</a>
+				</div>
+			</div>
+		</nav>
+		<slot />
+		<footer class="footer">
+			<div class="container">
+				<div class="footer-content">
+					<div class="footer-brand">
+						<a href="/" class="logo">SDAI<span>CHILE</span></a>
+						<p>Arquitecturas de datos seguras para una Inteligencia Artificial con propósito.</p>
+					</div>
+					<div class="footer-bottom">
+						<p>&copy; 2026 SDAI CHILE SPA. Todos los derechos reservados.</p>
+					</div>
+				</div>
+			</div>
+		</footer>
+
+		<script>
+			const observerOptions = {
+				threshold: 0.1
+			};
+
+			const observer = new IntersectionObserver((entries) => {
+				entries.forEach(entry => {
+					if (entry.isIntersecting) {
+						entry.target.classList.add('reveal-active');
+					}
+				});
+			}, observerOptions);
+
+			document.querySelectorAll('section, .p-item, .card, .pilar-card-wrapper').forEach(el => {
+				el.classList.add('reveal');
+				observer.observe(el);
+			});
+		</script>
+		<script>
+			const menuToggle = document.getElementById('menuToggle');
+			const navLinks = document.getElementById('navLinks');
+
+			menuToggle?.addEventListener('click', () => {
+				menuToggle.classList.toggle('active');
+				navLinks?.classList.toggle('active');
+			});
+
+			// Cerrar al hacer clic en un link
+			document.querySelectorAll('.nav-links a').forEach(link => {
+				link.addEventListener('click', () => {
+					menuToggle?.classList.remove('active');
+					navLinks?.classList.remove('active');
+				});
+			});
+		</script>
+	</body>
+</html>
+
+<style is:global>
+	:root {
+		--sdai-primary: #00A3FF;       /* Electric Blue from Logo */
+		--sdai-secondary: #002D5A;     /* Navy Blue from Logo */
+		--sdai-bg: #020617;           /* Deep Midnight */
+		--sdai-bg-soft: #080C24;      /* Soft Midnight matched to Logo */
+		--sdai-text: #F8FAFC;         /* Clean White */
+		--sdai-text-dim: rgba(248, 250, 252, 0.7);
+		
+		--glass-bg: rgba(255, 255, 255, 0.03);
+		--glass-border: rgba(255, 255, 255, 0.08);
+		--glass-blur: blur(16px);
+		--glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+	}
+
+	html {
+		font-family: 'Inter', sans-serif;
+		background: var(--sdai-bg);
+		scroll-behavior: smooth;
+		overflow-x: hidden;
+	}
+
+	body {
+		margin: 0;
+		color: var(--sdai-text);
+		-webkit-font-smoothing: antialiased;
+		overflow-x: hidden;
+		width: 100%;
+	}
+
+	h1, h2, h3, h4 {
+		font-family: 'Sora', sans-serif;
+		margin: 0;
+	}
+
+	p {
+		max-width: 70ch; /* Optimal line length for readability */
+		line-height: 1.6;
+	}
+
+	.container {
+		max-width: 1200px;
+		margin: 0 auto;
+		padding: 0 24px;
+	}
+
+	/* Navbar Styles */
+	.navbar {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		z-index: 1000;
+		padding: 20px 0;
+		border-top: none;
+		border-left: none;
+		border-right: none;
+		border-radius: 0;
+	}
+
+	.nav-container {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+	}
+
+	.logo-lockup {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		text-decoration: none;
+		transition: transform 0.3s ease;
+	}
+
+	.logo-lockup:hover {
+		transform: scale(1.02);
+	}
+
+	.nav-logo-highres {
+		height: 64px;
+		width: auto;
+		filter: drop-shadow(0 0 16px rgba(0, 163, 255, 0.5));
+	}
+
+	.logo-text-wrapper {
+		display: flex;
+		flex-direction: column;
+		line-height: 1;
+	}
+
+	.logo-name {
+		font-family: 'Sora', sans-serif;
+		font-size: 2.2rem;
+		font-weight: 800;
+		color: #fff;
+		letter-spacing: -1px;
+	}
+
+	@media (max-width: 768px) {
+		.nav-logo-highres { height: 50px; }
+		.logo-name { font-size: 1.5rem; }
+		.logo-slogan { font-size: 0.6rem; letter-spacing: 1px; }
+	}
+
+	.menu-toggle {
+		display: none;
+		flex-direction: column;
+		justify-content: space-between;
+		width: 30px;
+		height: 20px;
+		background: none;
+		border: none;
+		cursor: pointer;
+		padding: 0;
+		z-index: 1000;
+	}
+
+	.menu-toggle span {
+		display: block;
+		width: 100%;
+		height: 2px;
+		background-color: var(--sdai-primary);
+		border-radius: 2px;
+		transition: all 0.3s ease;
+	}
+
+	@media (max-width: 768px) {
+		.menu-toggle {
+			display: flex;
+		}
+
+		.nav-links {
+			display: none;
+			flex-direction: column;
+			position: absolute;
+			top: 100%;
+			left: 0;
+			width: 100%;
+			background: rgba(10, 20, 40, 0.98);
+			backdrop-filter: blur(20px);
+			padding: 40px 20px;
+			gap: 24px;
+			border-bottom: 1px solid rgba(0, 163, 255, 0.1);
+			text-align: center;
+		}
+
+		.nav-links.active {
+			display: flex;
+		}
+
+		/* Animation for X */
+		.menu-toggle.active span:nth-child(1) {
+			transform: translateY(9px) rotate(45deg);
+		}
+		.menu-toggle.active span:nth-child(2) {
+			opacity: 0;
+		}
+		.menu-toggle.active span:nth-child(3) {
+			transform: translateY(-9px) rotate(-45deg);
+		}
+	}
+
+	.logo-dot {
+		color: var(--sdai-primary);
+	}
+
+	.logo-slogan {
+		font-size: 0.85rem;
+		text-transform: uppercase;
+		letter-spacing: 2px;
+		color: var(--sdai-text-dim);
+		margin-top: 4px;
+	}
+
+	.nav-links {
+		display: flex;
+		gap: 24px;
+		align-items: center;
+	}
+
+	@media (max-width: 768px) {
+		.nav-links {
+			display: none; /* Simplest fix for now: hide menu on mobile to avoid overflow */
+		}
+	}
+
+	.nav-links a {
+		color: var(--sdai-text-dim);
+		text-decoration: none;
+		font-weight: 500;
+		transition: color 0.3s ease;
+	}
+
+	.nav-links a:hover {
+		color: var(--sdai-primary);
+	}
+
+	.btn-nav {
+		background: var(--sdai-primary);
+		color: #fff !important;
+		padding: 10px 20px;
+		border-radius: 50px;
+		font-weight: 700 !important;
+	}
+
+	/* Footer Styles */
+	.footer {
+		padding: 80px 0 40px;
+		background: var(--sdai-bg);
+		border-top: 1px solid var(--glass-border);
+	}
+
+	.footer-content {
+		display: flex;
+		flex-direction: column;
+		gap: 40px;
+		align-items: center;
+		text-align: center;
+	}
+
+	.footer-brand p {
+		max-width: 400px;
+		color: var(--sdai-text-dim);
+		margin-top: 20px;
+	}
+
+	.footer-bottom {
+		padding-top: 40px;
+		border-top: 1px solid rgba(255,255,255,0.05);
+		width: 100%;
+		font-size: 0.9rem;
+		color: rgba(255,255,255,0.3);
+	}
+
+	/* Utility Classes */
+	.text-gradient {
+		background: linear-gradient(135deg, #fff 0%, var(--sdai-primary) 100%);
+		-webkit-background-clip: text;
+		-webkit-text-fill-color: transparent;
+	}
+
+	.glass {
+		background: var(--glass-bg);
+		backdrop-filter: var(--glass-blur);
+		-webkit-backdrop-filter: var(--glass-blur);
+		border: 1px solid var(--glass-border);
+		box-shadow: var(--glass-shadow);
+	}
+
+	.btn-premium {
+		background: linear-gradient(135deg, var(--sdai-primary) 0%, #007acc 100%);
+		color: white;
+		padding: 18px 36px;
+		border-radius: 100px;
+		font-weight: 700;
+		text-decoration: none;
+		display: inline-block;
+		transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+		box-shadow: 0 4px 15px rgba(0, 163, 255, 0.3);
+		border: none;
+		cursor: pointer;
+	}
+
+	.btn-premium:hover {
+		transform: translateY(-5px);
+		box-shadow: 0 12px 30px rgba(0, 163, 255, 0.6);
+		filter: brightness(1.1);
+	}
+
+	section {
+		padding: 80px 0;
+	}
+
+	@media (max-width: 768px) {
+		section { padding: 60px 0; }
+	}
+
+	/* Entrance Animations */
+	.reveal {
+		opacity: 0;
+		transform: translateY(30px);
+		transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
+	.reveal-active {
+		opacity: 1;
+		transform: translateY(0);
+	}
+</style>

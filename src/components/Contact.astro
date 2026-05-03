@@ -1,0 +1,210 @@
+---
+---
+<section id="contacto" class="contact-section">
+	<div class="container">
+		<div class="contact-grid glass">
+			<div class="contact-info">
+				<h2 class="text-gradient">Hablemos de tu estrategia</h2>
+				<p>Completa el formulario y uno de nuestros expertos en Gobernanza e IA te contactará para un diagnóstico inicial.</p>
+				<ul class="contact-details">
+					<li>📍 Santiago, Chile</li>
+					<li>📧 contacto@sdaichile.com</li>
+				</ul>
+			</div>
+			<form class="contact-form" id="contact-form">
+				<div id="form-status" class="form-status hidden">
+					<div class="status-content">
+						<span class="status-icon">✅</span>
+						<p>¡Mensaje enviado con éxito! Nos contactaremos contigo a la brevedad.</p>
+						<button type="button" id="reset-form" class="btn-text">Enviar otro mensaje</button>
+					</div>
+				</div>
+				<div class="form-fields">
+
+				<div class="form-group">
+					<label for="name">Nombre</label>
+					<input type="text" id="name" name="name" placeholder="Tu nombre completo" required />
+				</div>
+				<div class="form-group">
+					<label for="email">Email</label>
+					<input type="email" id="email" name="email" placeholder="tu@email.com" required />
+				</div>
+				<div class="form-group">
+					<label for="message">Mensaje</label>
+					<textarea id="message" name="message" rows="4" placeholder="¿En qué podemos ayudarte?" required></textarea>
+				</div>
+					<button type="submit" class="btn-premium">Enviar Mensaje</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</section>
+
+<style>
+	.contact-section {
+		background: var(--sdai-bg-soft);
+	}
+
+	.contact-grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 60px;
+		padding: 60px !important;
+		border-radius: 32px;
+	}
+
+	.contact-info h2 {
+		font-size: 2.5rem;
+		margin-bottom: 20px;
+	}
+
+	.contact-info p {
+		color: var(--sdai-text-dim);
+		margin-bottom: 40px;
+		font-size: 1.1rem;
+	}
+
+	.contact-details {
+		list-style: none;
+		padding: 0;
+	}
+
+	.contact-details li {
+		margin-bottom: 15px;
+		font-size: 1.1rem;
+	}
+
+	.contact-form {
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+	}
+
+	.form-group {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	label {
+		font-weight: 600;
+		color: var(--sdai-text);
+		font-size: 0.9rem;
+	}
+
+	input, textarea {
+		background: rgba(255, 255, 255, 0.05);
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		border-radius: 12px;
+		padding: 14px;
+		color: white;
+		font-family: inherit;
+		transition: all 0.3s ease;
+	}
+
+	input:focus, textarea:focus {
+		outline: none;
+		border-color: var(--sdai-primary);
+		background: rgba(255, 255, 255, 0.08);
+	}
+
+
+	/* Form Status Styles */
+	.form-status {
+		padding: 40px;
+		background: rgba(16, 185, 129, 0.1);
+		border: 1px solid rgba(16, 185, 129, 0.2);
+		border-radius: 16px;
+		text-align: center;
+		animation: fadeIn 0.5s ease;
+	}
+
+	.status-content {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 16px;
+	}
+
+	.status-icon {
+		font-size: 3rem;
+	}
+
+	.btn-text {
+		background: none;
+		border: none;
+		color: var(--sdai-primary);
+		text-decoration: underline;
+		cursor: pointer;
+		font-size: 0.9rem;
+	}
+
+	.hidden {
+		display: none;
+	}
+
+	@keyframes fadeIn {
+		from { opacity: 0; transform: translateY(10px); }
+		to { opacity: 1; transform: translateY(0); }
+	}
+
+	@media (max-width: 900px) {
+		.contact-grid { grid-template-columns: 1fr; padding: 40px !important; }
+	}
+</style>
+
+<script>
+	const form = document.getElementById('contact-form') as HTMLFormElement;
+	const status = document.getElementById('form-status');
+	const fields = form?.querySelector('.form-fields');
+	const resetBtn = document.getElementById('reset-form');
+
+	if (form && status && fields) {
+		form.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			
+			const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+			const originalText = submitBtn.innerText;
+			
+			// UI Loading State
+			submitBtn.disabled = true;
+			submitBtn.innerText = 'Enviando...';
+
+			const formData = new FormData(form);
+			const data = Object.fromEntries(formData);
+			try {
+				// Usamos ruta relativa para que funcione tanto local (con proxy) como en producción
+				const response = await fetch('/contact.php', {
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json',
+					},
+					body: JSON.stringify(data),
+				});
+
+				const result = await response.json();
+
+				if (response.ok && result.status === 'success') {
+					fields.classList.add('hidden');
+					status.classList.remove('hidden');
+					form.reset();
+				} else {
+					throw new Error(result.message || 'Error en el servidor');
+				}
+				
+			} catch (error) {
+				alert('Hubo un problema al enviar el formulario: ' + error.message);
+				console.error('Error:', error);
+			} finally {
+
+				submitBtn.disabled = false;
+				submitBtn.innerText = originalText;
+			}
+		});
+
+		resetBtn?.addEventListener('click', () => {
+			status.classList.add('hidden');
+			fields.classList.remove('hidden');
+		});
+	}
+</script>
