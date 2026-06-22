@@ -33,6 +33,12 @@
 					<label for="message">Mensaje</label>
 					<textarea id="message" name="message" rows="4" placeholder="¿En qué podemos ayudarte?" required></textarea>
 				</div>
+				<div class="form-consent">
+					<input type="checkbox" id="consent" name="consent" required />
+					<label for="consent" class="consent-label">
+						Acepto la <a href="/politica-de-privacidad" target="_blank">Política de Privacidad</a> de SDAI Chile conforme a la Ley N° 21.719 y autorizo el tratamiento de mis datos personales para la gestión de mi consulta.
+					</label>
+				</div>
 					<button type="submit" class="btn-premium">Enviar Mensaje</button>
 				</div>
 			</form>
@@ -108,6 +114,41 @@
 		background: rgba(255, 255, 255, 0.08);
 	}
 
+	.form-consent {
+		display: flex;
+		align-items: flex-start;
+		gap: 12px;
+		margin: 8px 0;
+		text-align: left;
+	}
+
+	.form-consent input[type="checkbox"] {
+		width: 18px;
+		height: 18px;
+		margin-top: 3px;
+		cursor: pointer;
+		accent-color: var(--sdai-primary);
+		flex-shrink: 0;
+	}
+
+	.consent-label {
+		font-size: 0.85rem;
+		font-weight: 400;
+		color: var(--sdai-text-dim);
+		line-height: 1.5;
+	}
+
+	.consent-label a {
+		color: var(--sdai-primary);
+		text-decoration: none;
+		font-weight: 600;
+		transition: text-decoration 0.2s ease;
+	}
+
+	.consent-label a:hover {
+		text-decoration: underline;
+	}
+
 
 	/* Form Status Styles */
 	.form-status {
@@ -172,6 +213,15 @@
 
 			const formData = new FormData(form);
 			const data = Object.fromEntries(formData);
+			
+			// Registrar consentimiento de forma explícita y guardar el texto legal aceptado
+			const consentCheckbox = form.querySelector('#consent') as HTMLInputElement;
+			data.consent = consentCheckbox ? consentCheckbox.checked : false;
+			data.consentText = "Acepto la Política de Privacidad de SDAI Chile conforme a la Ley N° 21.719 y autorizo el tratamiento de mis datos personales para la gestión de mi consulta.";
+			// Versión de la política vigente al momento de aceptar y página de origen (evidencia Ley N° 21.719)
+			data.policyVersion = "2026-06-22";
+			data.pageUrl = window.location.href;
+
 			try {
 				// Usamos ruta relativa para que funcione tanto local (con proxy) como en producción
 				const response = await fetch('/contact.php', {
@@ -182,9 +232,18 @@
 					body: JSON.stringify(data),
 				});
 
+				// Si el servidor local (ej: Astro Dev Server) no soporta PHP y da un 404/HTML
+				const contentType = response.headers.get('content-type') || '';
+				if (!response.ok || !contentType.includes('application/json')) {
+					if (response.status === 404 || contentType.includes('text/html')) {
+						throw new Error('El servidor local de Astro no procesa archivos PHP. Para probar el envío del formulario localmente, debes ejecutar un servidor PHP (ej. usando php -S localhost:8000 o XAMPP/Laragon) o subir la build a Hostinger.');
+					}
+					throw new Error(`Error HTTP: ${response.status}`);
+				}
+
 				const result = await response.json();
 
-				if (response.ok && result.status === 'success') {
+				if (result.status === 'success') {
 					fields.classList.add('hidden');
 					status.classList.remove('hidden');
 					form.reset();
@@ -193,7 +252,7 @@
 				}
 				
 			} catch (error) {
-				alert('Hubo un problema al enviar el formulario: ' + error.message);
+				alert('Hubo un problema al enviar el formulario:\n' + error.message);
 				console.error('Error:', error);
 			} finally {
 

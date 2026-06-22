@@ -1,0 +1,32 @@
+# ============================================================
+#  SDAI CHILE SpA — Configuración de seguridad del servidor
+#  Cumplimiento Ley N° 21.719 — Art. 3, letra f (Principio de Seguridad)
+# ============================================================
+
+<IfModule mod_headers.c>
+    # HSTS: fuerza todas las conexiones bajo HTTPS (evita degradación a HTTP plano).
+    Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+
+    # Evita el secuestro de clic (Clickjacking) impidiendo que el sitio
+    # sea cargado dentro de marcos (iframes) de otros dominios.
+    Header always set X-Frame-Options "SAMEORIGIN"
+
+    # Previene el olfateo de tipos MIME (MIME-sniffing), forzando al navegador
+    # a respetar los tipos de contenido declarados por el servidor.
+    Header always set X-Content-Type-Options "nosniff"
+
+    # Limita la información de referencia enviada a otros sitios.
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+    # Restringe el acceso a APIs sensibles del navegador que el sitio no utiliza.
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+</IfModule>
+
+# ------------------------------------------------------------
+#  Forzar HTTPS a nivel de redirección (respaldo de HSTS)
+# ------------------------------------------------------------
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTPS} off
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>

@@ -20,3 +20,7 @@ contact_logs.txt
 # OS files
 .DS_Store
 Thumbs.db
+
+# Archives and Local DB
+*.zip
+*.sqlite

@@ -1,0 +1,22 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model ContactMessage {
+  id             Int      @id @default(autoincrement())
+  name           String   @db.VarChar(255)
+  email          String   @db.VarChar(255)
+  message        String   @db.Text
+  status         String   @default("PENDING") @db.VarChar(50) // PENDING, CONTACTED, ARCHIVED
+  consentGiven   Boolean  @default(false)
+  consentText    String?  @db.Text
+  ipAddress      String?  @db.VarChar(45)
+  createdAt      DateTime @default(now())
+
+  @@map("contact_messages")
+}

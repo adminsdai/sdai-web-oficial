@@ -1,4 +1,4 @@
-ve el cambio... ---
+---
 interface Props {
 	title: string;
 	description?: string;
@@ -55,6 +55,10 @@ const { title, description = "Decisiones estratégicas basadas en datos e IA" } 
 					<div class="footer-brand">
 						<a href="/" class="logo">SDAI<span>CHILE</span></a>
 						<p>Arquitecturas de datos seguras para una Inteligencia Artificial con propósito.</p>
+					</div>
+					<div class="footer-links">
+						<a href="/politica-de-privacidad" class="footer-link">Política de Privacidad (Ley N° 21.719)</a>
+						<a href="/terminos-y-condiciones" class="footer-link">Términos y Condiciones</a>
 					</div>
 					<div class="footer-bottom">
 						<p>&copy; 2026 SDAI CHILE SPA. Todos los derechos reservados.</p>
@@ -333,6 +337,24 @@ const { title, description = "Decisiones estratégicas basadas en datos e IA" } 
 		width: 100%;
 		font-size: 0.9rem;
 		color: rgba(255,255,255,0.3);
+	}
+
+	.footer-links {
+		display: flex;
+		gap: 20px;
+		justify-content: center;
+		margin-top: -10px;
+	}
+
+	.footer-link {
+		color: var(--sdai-text-dim);
+		text-decoration: none;
+		font-size: 0.95rem;
+		transition: color 0.3s ease;
+	}
+
+	.footer-link:hover {
+		color: var(--sdai-primary);
 	}
 
 	/* Utility Classes */
