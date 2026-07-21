@@ -8,15 +8,20 @@ generator client {
 }
 
 model ContactMessage {
-  id             Int      @id @default(autoincrement())
-  name           String   @db.VarChar(255)
-  email          String   @db.VarChar(255)
-  message        String   @db.Text
-  status         String   @default("PENDING") @db.VarChar(50) // PENDING, CONTACTED, ARCHIVED
-  consentGiven   Boolean  @default(false)
-  consentText    String?  @db.Text
-  ipAddress      String?  @db.VarChar(45)
-  createdAt      DateTime @default(now())
+  id                  Int      @id @default(autoincrement())
+  name                String   @db.VarChar(255)
+  email               String   @db.VarChar(255)
+  message             String   @db.Text
+  status              String   @default("PENDING") @db.VarChar(50) // PENDING, CONTACTED, ARCHIVED
+  consentGiven        Boolean  @default(false)
+  consentText         String?  @db.Text
+  policyVersion       String?  @db.VarChar(50)
+  ipAddress           String?  @db.VarChar(45)
+  userAgent           String?  @db.VarChar(500)
+  originUrl           String?  @db.VarChar(500)
+  consentTimestampUtc String?  @db.VarChar(30)
+  recordHash          String?  @db.VarChar(64)
+  createdAt           DateTime @default(now())
 
   @@map("contact_messages")
 }
