@@ -24,3 +24,6 @@ Thumbs.db
 # Archives and Local DB
 *.zip
 *.sqlite
+
+# Originales sin marca de agua (resguardo local, no va al repo publico)
+public/images/respaldo/
