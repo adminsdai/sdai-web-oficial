@@ -161,7 +161,7 @@ import Contact from '../components/Contact.astro';
 									<span id="consent-ip" class="session-value"></span>
 								</div>
 								<div class="session-item">
-									<span class="session-label">Fecha y hora (UTC)</span>
+									<span class="session-label">Fecha y hora (Hora Chile)</span>
 									<span id="consent-datetime" class="session-value"></span>
 								</div>
 							</div>
@@ -614,7 +614,8 @@ document.addEventListener('DOMContentLoaded', () => {
 					setTxt('consent-email', scanSession.email);
 					setTxt('consent-domain', scanSession.domain);
 					setTxt('consent-ip', scanSession.ipShown);
-					setTxt('consent-datetime', new Date(scanSession.verifiedAt).toLocaleString('es-CL', { timeZone: 'UTC' }) + ' UTC');
+					const dtLocal = new Date(scanSession.verifiedAt + ' UTC').toLocaleString('es-CL', { timeZone: 'America/Santiago', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+					setTxt('consent-datetime', dtLocal + ' (Hora Chile)');
 					setTxt('glosa-domain', '«' + scanSession.domain + '»');
 
 					showStep('step-consent');
