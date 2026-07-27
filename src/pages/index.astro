@@ -8,17 +8,27 @@ const pillars = [
 	{
 		title: "Gobierno de Datos",
 		body: "Aplicamos el framework DAMA-DMBOK2 para asegurar que tu activo más valioso sea íntegro, disponible y escalable.",
-		icon: "/images/data.png"
+		icon: "/images/data.png",
+		href: "/data"
 	},
 	{
 		title: "Ciberseguridad ISO",
 		body: "Bajo la norma ISO 27001:2022, diseñamos perímetros de seguridad que protegen la arquitectura de datos.",
-		icon: "/images/security.png"
+		icon: "/images/security.png",
+		href: "/seguridad"
 	},
 	{
 		title: "IA Agnóstica",
 		body: "Implementamos soluciones de IA sobre una base segura y estructurada, transformando datos en decisiones.",
-		icon: "/images/ia.png"
+		icon: "/images/ia.png",
+		href: "/ai"
+	},
+	{
+		title: "Privacidad ISO 27701",
+		body: "Implementamos gestión de privacidad certificable bajo ISO 27701 y Ley N° 21.719, el diferenciador estratégico del mercado chileno.",
+		icon: "/images/privacy.png",
+		href: "/privacidad",
+		isNew: true
 	}
 ];
 ---
@@ -69,15 +79,16 @@ const pillars = [
 		<section id="framework" class="pillars-section">
 			<div class="container">
 				<div class="section-header">
-					<span class="section-label">Estructura</span>
-					<h2 class="section-title text-gradient">El Framework SDAI: Visión 360°</h2>
+						<span class="section-label">Estructura</span>
+						<h2 class="section-title text-gradient">El Framework SDAI: 4 Pilares Estratégicos</h2>
 				</div>
 				<div class="pillars-grid">
 					{pillars.map(pilar => (
-						<div class="pilar-card-wrapper">
+						<a href={pilar.href} class={`pilar-card-wrapper ${pilar.isNew ? 'pilar-new' : ''}`}>
 							<img src={pilar.icon} alt={pilar.title} class="pilar-img" />
+							{pilar.isNew && <span class="pilar-badge-new">Nuevo</span>}
 							<Card title={pilar.title} body={pilar.body} />
-						</div>
+						</a>
 					))}
 				</div>
 			</div>
@@ -199,14 +210,40 @@ const pillars = [
 
 	.pillars-grid {
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 40px;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 32px;
 	}
 
 	.pilar-card-wrapper {
 		display: flex;
 		flex-direction: column;
-		gap: 24px;
+		gap: 20px;
+		text-decoration: none;
+		position: relative;
+		transition: transform 0.3s ease;
+	}
+
+	.pilar-card-wrapper:hover {
+		transform: translateY(-6px);
+	}
+
+	.pilar-new {
+		position: relative;
+	}
+
+	.pilar-badge-new {
+		position: absolute;
+		top: 10px;
+		right: 10px;
+		background: linear-gradient(135deg, #00D4AA, #009977);
+		color: #020617;
+		font-size: 0.7rem;
+		font-weight: 800;
+		padding: 4px 10px;
+		border-radius: 100px;
+		text-transform: uppercase;
+		letter-spacing: 0.5px;
+		z-index: 10;
 	}
 
 	.pilar-img {
@@ -216,10 +253,22 @@ const pillars = [
 		filter: drop-shadow(0 0 20px rgba(0, 163, 255, 0.2));
 	}
 
+	@media (max-width: 1200px) {
+		.pillars-grid {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+
 	@media (max-width: 1024px) {
-		.problem-grid, .pillars-grid {
+		.problem-grid {
 			grid-template-columns: 1fr;
 		}
 		.problem-text h2 { font-size: 2.5rem; }
+	}
+
+	@media (max-width: 600px) {
+		.pillars-grid {
+			grid-template-columns: 1fr;
+		}
 	}
 </style>

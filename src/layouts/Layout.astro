@@ -44,6 +44,7 @@ const { title, description = "Decisiones estratégicas basadas en datos e IA" } 
 					<a href="/data">Gobernanza</a>
 					<a href="/seguridad">Seguridad</a>
 					<a href="/ai">IA</a>
+					<a href="/privacidad" class="nav-privacy">Privacidad</a>
 					<a href="#contacto" class="btn-nav">Contacto</a>
 				</div>
 			</div>
@@ -57,6 +58,7 @@ const { title, description = "Decisiones estratégicas basadas en datos e IA" } 
 						<p>Arquitecturas de datos seguras para una Inteligencia Artificial con propósito.</p>
 					</div>
 					<div class="footer-links">
+						<a href="/privacidad" class="footer-link footer-link-privacy">Privacidad Estratégica (ISO 27701)</a>
 						<a href="/politica-de-privacidad" class="footer-link">Política de Privacidad (Ley N° 21.719)</a>
 						<a href="/terminos-y-condiciones" class="footer-link">Términos y Condiciones</a>
 					</div>
@@ -355,6 +357,22 @@ const { title, description = "Decisiones estratégicas basadas en datos e IA" } 
 
 	.footer-link:hover {
 		color: var(--sdai-primary);
+	}
+
+	.footer-link-privacy {
+		color: rgba(0, 212, 170, 0.75);
+	}
+
+	.footer-link-privacy:hover {
+		color: #00D4AA !important;
+	}
+
+	.nav-privacy {
+		color: rgba(0, 212, 170, 0.8) !important;
+	}
+
+	.nav-privacy:hover {
+		color: #00D4AA !important;
 	}
 
 	/* Utility Classes */
