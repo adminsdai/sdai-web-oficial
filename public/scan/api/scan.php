@@ -1,14 +1,11 @@
 <?php
 header('Content-Type: application/json; charset=utf-8');
-require_once __DIR__ . '/../lib/auth.php';
+require_once __DIR__ . '/../../lib/auth.php';
+require_once __DIR__ . '/../../lib/db.php';
 
-// Proteger con sesión de Administrador
+// Obtener sesión si existe
 $session = Auth::getSession();
-if (!$session || ($session['role'] ?? '') !== 'admin') {
-    http_response_code(401);
-    echo json_encode(['error' => 'No autorizado. Se requiere sesión activa de administrador.']);
-    exit;
-}
+$userId = $session['user_id'] ?? 'public_user';
 
 $url = trim($_GET['url'] ?? '');
 if (empty($url)) {
@@ -370,7 +367,36 @@ try {
         ];
     }
 
-    $score = max(0, $score);
+    // Registrar auditoría de escaneo en MariaDB (consent_logs)
+    try {
+        $db = Database::connect();
+        $logId = Database::uuidv4();
+        $ip = $_SERVER['HTTP_CF_CONNECTING_IP'] ?? ($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ($_SERVER['REMOTE_ADDR'] ?? '127.0.0.1'));
+        if (strpos($ip, ',') !== false) {
+            $parts = explode(',', $ip);
+            $ip = trim($parts[0]);
+        }
+        $ipParts = explode('.', $ip);
+        if (count($ipParts) === 4) {
+            $ipParts[3] = '***';
+            $ip = implode('.', $ipParts);
+        }
+        $ua = $_SERVER['HTTP_USER_AGENT'] ?? 'unknown';
+
+        $stmt = $db->prepare("
+            INSERT INTO consent_logs (id, ip_anonymized, user_agent, url_scanned, action, user_id, policy_version)
+            VALUES (:id, :ip, :ua, :url, 'EXECUTED_SCAN', :uid, 'v1.0')
+        ");
+        $stmt->execute([
+            ':id' => $logId,
+            ':ip' => $ip,
+            ':ua' => $ua,
+            ':url' => $url,
+            ':uid' => $userId
+        ]);
+    } catch (Exception $dbEx) {
+        error_log("No se pudo registrar log en MariaDB: " . $dbEx->getMessage());
+    }
 
     echo json_encode([
         'url' => $url,
