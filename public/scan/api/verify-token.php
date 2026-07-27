@@ -127,25 +127,36 @@ try {
     // --- Generar session_key temporal (UUID) ---
     $sessionKey = Database::uuidv4();
 
-    // --- Registrar consentimiento en consent_logs (registro inmutable Ley 21.719) ---
-    $logId = Database::uuidv4();
-    $consentText = "El titular del correo {$email} solicitó y autorizó el escaneo del dominio {$domain} " .
-                   "declarando responsabilidad legal sobre dicho sitio. " .
-                   "Sesión: {$sessionKey}. IP: {$ipAnon}. UA: " . substr($userAgent, 0, 100);
+    // --- Registrar consentimiento en consent_logs (NO BLOQUEA si falla) ---
+    $logId = null;
+    try {
+        $logId = Database::uuidv4();
 
-    $logStmt = $db->prepare("
-        INSERT INTO consent_logs
-            (id, ip_anonymized, user_agent, url_scanned, action, user_id, email, policy_version)
-        VALUES
-            (:id, :ip, :ua, :url, 'SCAN_TOKEN_VERIFIED', 'public_user', :email, 'v1.0')
-    ");
-    $logStmt->execute([
-        ':id'  => $logId,
-        ':ip'  => $ipAnon,
-        ':ua'  => $userAgent,
-        ':url' => $domain,
-        ':email' => $email,
-    ]);
+        // Verificar si la columna email existe; si no, agregarla automáticamente
+        $cols = $db->query("SHOW COLUMNS FROM consent_logs LIKE 'email'")->fetchAll();
+        if (empty($cols)) {
+            $db->exec("ALTER TABLE consent_logs ADD COLUMN `email` VARCHAR(255) NULL AFTER `user_id`");
+            error_log("[SDAI SCAN] Auto-migración: columna email agregada a consent_logs.");
+        }
+
+        $logStmt = $db->prepare("
+            INSERT INTO consent_logs
+                (id, ip_anonymized, user_agent, url_scanned, action, user_id, email, policy_version)
+            VALUES
+                (:id, :ip, :ua, :url, 'SCAN_TOKEN_VERIFIED', 'public_user', :email, 'v1.0')
+        ");
+        $logStmt->execute([
+            ':id'    => $logId,
+            ':ip'    => $ipAnon,
+            ':ua'    => $userAgent,
+            ':url'   => $domain,
+            ':email' => $email,
+        ]);
+    } catch (Exception $logErr) {
+        // El fallo de auditoría NO bloquea la verificación del token
+        error_log("[SDAI SCAN] consent_logs insert falló (no bloquea): " . $logErr->getMessage());
+        $logId = null;
+    }
 
     echo json_encode([
         'success'     => true,
@@ -159,7 +170,14 @@ try {
     ]);
 
 } catch (Exception $e) {
-    error_log("[SDAI SCAN] verify-token error: " . $e->getMessage());
+    $errMsg = $e->getMessage();
+    error_log("[SDAI SCAN] verify-token error: " . $errMsg);
     http_response_code(500);
-    echo json_encode(['error' => 'Error interno al verificar el token.']);
+    echo json_encode([
+        'error' => 'Error interno al verificar el token.',
+        'debug' => (strpos($errMsg, 'scan_tokens') !== false)
+                   ? 'La tabla scan_tokens no existe en la BD. Ejecuta migrate_produccion.sql en phpMyAdmin.'
+                   : null,
+    ]);
 }
+
