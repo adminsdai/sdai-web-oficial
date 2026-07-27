@@ -43,7 +43,16 @@ class Database {
                 list($name, $value) = explode('=', $line, 2);
                 $name = trim($name);
                 $value = trim(trim($value), '"\'');
-                if (array_key_exists($name, $config) || $name === 'DATABASE_URL') {
+                if (array_key_exists($name, $config) || in_array($name, ['DATABASE_URL', 'DB_DATABASE', 'DB_USERNAME', 'DB_PASSWORD'])) {
+                    if (($name === 'DB_DATABASE' || $name === 'DB_NAME') && !empty($value)) {
+                        $config['DB_NAME'] = $value;
+                    }
+                    if (($name === 'DB_USERNAME' || $name === 'DB_USER') && !empty($value)) {
+                        $config['DB_USER'] = $value;
+                    }
+                    if (($name === 'DB_PASSWORD' || $name === 'DB_PASS') && !empty($value)) {
+                        $config['DB_PASS'] = $value;
+                    }
                     $config[$name] = $value;
                 }
             }
