@@ -1,59 +1,73 @@
 # ============================================================
 #  SDAI CHILE SpA — Configuración Consolidada de Seguridad (.htaccess)
-#  Integración Web Principal (Astro) + Sitio/Plataforma /scan
+#  Integración Web Principal (Astro) + Plataforma /scan
 #  Cumplimiento Ley N° 21.719 — Art. 3, letra f (Principio de Seguridad)
 # ============================================================
 
 # ------------------------------------------------------------
-# 1. Cabeceras HTTP de Seguridad (Security Headers)
-# ------------------------------------------------------------
-<IfModule mod_headers.c>
-    # HSTS: Fuerza todas las conexiones bajo HTTPS (2 años + subdominios + preload)
-    Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
-
-    # Anti-Clickjacking: Impide que el sitio sea embebido en iframes de terceros
-    Header always set X-Frame-Options "SAMEORIGIN"
-
-    # Anti-MIME Sniffing: Fuerza al navegador a respetar los Content-Type declarados
-    Header always set X-Content-Type-Options "nosniff"
-
-    # Referrer Policy: Protege la información de referencia al navegar externamente
-    Header always set Referrer-Policy "strict-origin-when-cross-origin"
-
-    # Permissions Policy: Restringe acceso a sensores/APIs sensibles del dispositivo
-    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
-</IfModule>
-
-# ------------------------------------------------------------
-# 2. Protección de Archivos y Carpetas Sensibles
-# ------------------------------------------------------------
-# Bloqueo universal de lectura/descarga de archivos de configuración, logs y bases de datos
-<FilesMatch "\.(env|jsonl|log|sql|ini)$">
-    Require all denied
-</FilesMatch>
-
-# ------------------------------------------------------------
-# 3. Reglas de Reescritura y Enrutamiento (mod_rewrite)
+# 1. Redireccion HTTPS — PRIMERO (necesario para que HSTS funcione)
 # ------------------------------------------------------------
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteBase /
 
-    # A) Bloqueo de acceso directo a directorios de librerías y código sensible (/lib)
+    # Forzar HTTPS (HTTP → HTTPS permanente 301)
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# ------------------------------------------------------------
+# 2. Cabeceras HTTP de Seguridad (Security Headers)
+#    Nota: HSTS solo se envía bajo HTTPS — redireccion forzada arriba
+# ------------------------------------------------------------
+<IfModule mod_headers.c>
+    # HSTS: Fuerza conexiones HTTPS por 2 años + subdominios + preload list
+    Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+    # Variante para Hostinger con proxy Nginx (por si acaso)
+    Header set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" env=HTTPS
+
+    # Anti-Clickjacking
+    Header always set X-Frame-Options "SAMEORIGIN"
+
+    # Anti-MIME Sniffing
+    Header always set X-Content-Type-Options "nosniff"
+
+    # Referrer Policy
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+    # Permissions Policy
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+
+    # XSS Protection (legacy browsers)
+    Header always set X-XSS-Protection "1; mode=block"
+
+    # Content Security Policy básico
+    Header always set Content-Security-Policy "upgrade-insecure-requests"
+</IfModule>
+
+# ------------------------------------------------------------
+# 3. Protección de Archivos Sensibles
+# ------------------------------------------------------------
+<FilesMatch "\.(env|jsonl|log|sql|ini|pem|key)$">
+    Require all denied
+</FilesMatch>
+
+# Bloquear acceso a directorio lib/ directamente
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Bloqueo de acceso directo a librerías PHP
     RewriteRule ^lib(/.*)?$ - [F,L]
     RewriteRule ^scan/lib(/.*)?$ - [F,L]
 
-    # B) Forzar HTTPS a nivel de servidor (Respaldo de HSTS)
-    RewriteCond %{HTTPS} off
-    RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-
-    # C) Exclusión y aislamiento para la plataforma /scan y subdominio scan.sdaichile.com
-    # Permite que la plataforma de escaneo opere de forma independiente sin interferencia de las rutas principales
+    # Exclusión para la plataforma /scan
     RewriteCond %{REQUEST_URI} ^/scan(/.*)?$ [NC,OR]
     RewriteCond %{HTTP_HOST} ^scan\.sdaichile\.com$ [NC]
     RewriteRule ^ - [L]
 
-    # D) Enrutamiento dinámico para endpoints API y controladores PHP sin extensión (ej: /contact -> contact.php)
+    # Enrutamiento PHP sin extensión
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME}.php -f
