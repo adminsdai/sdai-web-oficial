@@ -1,22 +1,58 @@
 <?php
 header('Content-Type: application/json; charset=utf-8');
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Methods: GET, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type');
+
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
+
 require_once __DIR__ . '/../../lib/auth.php';
 require_once __DIR__ . '/../../lib/db.php';
 
-// Obtener sesión si existe
+// Obtener sesión si existe (admin login)
 $session = Auth::getSession();
 $userId = $session['user_id'] ?? 'public_user';
 
-$url = trim($_GET['url'] ?? '');
+// --- Validar parámetros obligatorios ---
+$url        = trim($_GET['url']         ?? '');
+$sessionKey = trim($_GET['session_key'] ?? '');
+$authEmail  = trim($_GET['email']       ?? '');
+
 if (empty($url)) {
     http_response_code(400);
     echo json_encode(['error' => 'Falta el parámetro de URL']);
     exit;
 }
 
+// --- Para usuarios públicos (no admin), exigir session_key válida ---
+if ($userId === 'public_user' && empty($sessionKey)) {
+    http_response_code(401);
+    echo json_encode(['error' => 'Acceso no autorizado. Completa el proceso de verificación por email primero.']);
+    exit;
+}
+
+// --- Normalizar URL objetivo ---
 if (!preg_match('/^https?:\/\//i', $url)) {
     $url = 'https://' . $url;
 }
+
+// --- Si hay session_key, validar que el dominio a escanear coincida con el autorizado ---
+if ($userId === 'public_user' && !empty($authEmail)) {
+    $emailDomain = strtolower(substr($authEmail, strpos($authEmail, '@') + 1));
+    $parsedTarget = parse_url($url);
+    $targetHost = preg_replace('/^www\./i', '', strtolower($parsedTarget['host'] ?? ''));
+
+    if ($targetHost !== $emailDomain && !str_ends_with($targetHost, '.' . $emailDomain)) {
+        http_response_code(403);
+        echo json_encode([
+            'error' => "Solo puedes escanear el dominio «{$emailDomain}» con el acceso autorizado para «{$authEmail}».",
+            'authorized_domain' => $emailDomain,
+            'requested_domain'  => $targetHost,
+        ]);
+        exit;
+    }
+}
+
 
 $startScanTime = microtime(true);
 

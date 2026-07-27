@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arquitectura de Cumplimiento Ley N° 21.719 e ISO 27701 — SDAI CHILE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0066CC;
+            --primary-dark: #004C99;
+            --secondary: #0F172A;
+            --text: #1E293B;
+            --text-dim: #64748B;
+            --bg-light: #F8FAFC;
+            --border: #E2E8F0;
+            --code-bg: #0F172A;
+            --code-text: #F8FAFC;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+        }
+
+        @page {
+            size: A4;
+            margin: 20mm 15mm 20mm 15mm;
+            @top-right {
+                content: "SDAI CHILE SpA — Whitepaper de Arquitectura PIMS";
+                font-family: 'Inter', sans-serif;
+                font-size: 8pt;
+                color: #64748B;
+            }
+            @bottom-right {
+                content: "Página " counter(page) " de " counter(pages);
+                font-family: 'Inter', sans-serif;
+                font-size: 8pt;
+                color: #64748B;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
+            line-height: 1.6;
+            background-color: white;
+            font-size: 10.5pt;
+        }
+
+        /* Document Header */
+        .doc-header {
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 24px;
+            margin-bottom: 32px;
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 24pt;
+            font-weight: 800;
+            color: var(--secondary);
+            line-height: 1.2;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-family: 'Outfit', sans-serif;
+            font-size: 14pt;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 16px;
+        }
+
+        .meta-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            background: var(--bg-light);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 9pt;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .meta-label {
+            font-weight: 700;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            font-size: 7.5pt;
+            letter-spacing: 0.5px;
+        }
+
+        .meta-value {
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        /* Typography & Structure */
+        h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 15pt;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-top: 32px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 6px;
+            page-break-after: avoid;
+        }
+
+        h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 12pt;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-top: 20px;
+            margin-bottom: 10px;
+            page-break-after: avoid;
+        }
+
+        p {
+            margin-bottom: 12px;
+            text-align: justify;
+        }
+
+        ul, ol {
+            margin-bottom: 16px;
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        /* Callout Boxes */
+        .callout {
+            background: var(--bg-light);
+            border-left: 4px solid var(--primary);
+            padding: 14px 18px;
+            border-radius: 0 8px 8px 0;
+            margin: 18px 0;
+            page-break-inside: avoid;
+        }
+
+        .callout.alert {
+            border-left-color: var(--danger);
+            background: #FEF2F2;
+        }
+
+        .callout.solution {
+            border-left-color: var(--success);
+            background: #ECFDF5;
+        }
+
+        .callout-title {
+            font-weight: 700;
+            font-size: 11pt;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 9.5pt;
+            page-break-inside: avoid;
+        }
+
+        th, td {
+            padding: 10px 12px;
+            text-align: left;
+            border: 1px solid var(--border);
+        }
+
+        th {
+            background-color: var(--secondary);
+            color: white;
+            font-weight: 600;
+            font-size: 9pt;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tr:nth-child(even) {
+            background-color: var(--bg-light);
+        }
+
+        /* Code & Pre */
+        pre {
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            padding: 16px;
+            border-radius: 8px;
+            font-family: 'Fira Code', monospace;
+            font-size: 8.5pt;
+            line-height: 1.4;
+            overflow-x: auto;
+            margin: 16px 0;
+            page-break-inside: avoid;
+            border: 1px solid #334155;
+        }
+
+        code {
+            font-family: 'Fira Code', monospace;
+            background-color: #F1F5F9;
+            color: #E11D48;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-size: 9pt;
+        }
+
+        pre code {
+            background-color: transparent;
+            color: inherit;
+            padding: 0;
+        }
+
+        /* Mermaid Diagram Container */
+        .diagram-container {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 24px 0;
+            text-align: center;
+            page-break-inside: avoid;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .diagram-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 11pt;
+            font-weight: 700;
+            color: var(--text-dim);
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .mermaid {
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Footer */
+        .doc-footer {
+            margin-top: 48px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            font-size: 8.5pt;
+            color: var(--text-dim);
+            page-break-inside: avoid;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .diagram-container {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="doc-header">
+        <h1>Arquitectura de Cumplimiento y Cadena de Custodia del Consentimiento</h1>
+        <div class="subtitle">Solución de Gobernanza para Tratamiento de Datos Personales en Interfaces Web</div>
+        
+        <div class="meta-box">
+            <div class="meta-item">
+                <span class="meta-label">Marco Normativo</span>
+                <span class="meta-value">Ley N° 21.719 (Chile)</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Estándares ISO</span>
+                <span class="meta-value">ISO/IEC 27701:2019 · ISO/IEC 27001:2022</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Clasificación</span>
+                <span class="meta-value">Whitepaper / B2B Solution Offering</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Desarrollador</span>
+                <span class="meta-value">SDAI CHILE SpA</span>
+            </div>
+        </div>
+    </header>
+
+    <section>
+        <h2>1. Resumen Ejecutivo y Propuesta de Valor (B2B)</h2>
+        <p>Con la promulgación de la <strong>Ley N° 21.719 de Protección de Datos Personales de Chile</strong>, las empresas y organizaciones asumen la carga de la prueba sobre cada dato personal que tratan (<strong>Principio de Responsabilidad o <em>Accountability</em></strong>, Art. 3° letra h). El canal web (formularios de contacto, cotizadores y registros de leads) representa el <strong>punto de entrada crítico de mayor riesgo regulatorio</strong> para las organizaciones chilenas.</p>
+
+        <div class="callout alert">
+            <div class="callout-title">🚨 El Problema de las Soluciones Web Tradicionales</div>
+            <p>La inmensa mayoría de los formularios web actuales (plugins genéricos de WordPress como Contact Form 7, formularios incrustados de CRM o scripts simples) <strong>no cumplen con el estándar de prueba jurídica que exige la Ley N° 21.719 ni con el control 7.2.1 de ISO/IEC 27701</strong>, debido a que:</p>
+            <ol>
+                <li><strong>No registran la versión del texto legal:</strong> Si el titular de los datos disputa haber autorizado el contacto publicitario o comercial tras 1 año, la empresa no puede probar qué redacción exacta tenía la Política de Privacidad al momento del clic.</li>
+                <li><strong>Carecen de inmutabilidad y traza criptográfica:</strong> Un registro en una base de datos SQL común puede ser editado por cualquier administrador del sistema (<code>UPDATE contact_messages SET consentGiven = 1</code>), invalidando su valor probatorio en una auditoría forense.</li>
+                <li><strong>Omisión de acuse bilateral:</strong> No entregan al ciudadano un comprobante verificable con el texto y la estampilla de tiempo exacta de su autorización.</li>
+            </ol>
+        </div>
+
+        <div class="callout solution">
+            <div class="callout-title">💡 La Solución: Motor Agnóstico de Consentimiento con Traza Criptográfica de 4 Capas</div>
+            <p>SDAI Chile ha diseñado e implementado una arquitectura de <strong>Gobernanza por Diseño (<em>Privacy by Design</em>)</strong> que transforma el formulario web en una <strong>estación de auditoría inmutable</strong>. Esta solución es fácilmente integrable en cualquier infraestructura de servidores (Hostinger, AWS, Azure, On-Premise) y ofrece a las empresas <strong>blindaje legal y trazabilidad de nivel militar</strong> para demostrar el consentimiento libre, informado, específico e inequívoco (Art. 12° de la Ley N° 21.719).</p>
+        </div>
+    </section>
+
+    <section>
+        <h2>2. Arquitectura del Sistema (Visión ISO/IEC 27701)</h2>
+        <p>El sistema opera bajo un modelo <strong>Agnóstico de Confianza Cero (<em>Zero-Trust Consent Engine</em>)</strong>, separando la captura en el cliente, la validación en el servidor y la persistencia en 4 capas de evidencia físicamente segregadas.</p>
+
+        <div class="diagram-container">
+            <div class="diagram-title">Diagrama de Flujo y Custodia Criptográfica</div>
+            <div class="mermaid">
+graph TD
+    subgraph Frontend["Capa de Presentación (Browser / Cliente)"]
+        F1["Formulario Web Opt-In #consent"] -->|Captura| F2["Congelamiento de Payload JS:<br/>• Texto exacto aceptado<br/>• Versión política (ej. 2026-06-22)<br/>• URL de origen (Referrer)"]
+    end
+
+    subgraph Server["Capa de Lógica y Seguridad (PHP Core / Backend)"]
+        F2 -->|POST JSON HTTPS| S1["Validación Estricta en Servidor<br/>(Rechazo 400 si consent != true)"]
+        S1 --> S2["Extracción Criptográfica y Técnica:<br/>• IP Real (Soporte Cloudflare/CDN)<br/>• User-Agent completo<br/>• Timestamp UTC (ISO 8601)"]
+    end
+
+    subgraph Storage["Capa de Custodia Redundante (4 Evidencias)"]
+        S2 -->|1. Ledger SHA-256| E1[("Bitácora Append-Only<br/>(consent_log.jsonl)<br/>Hash Encadenado prevHash + Data")]
+        S2 -->|2. Base de Datos| E2[("MySQL / Prisma ORM<br/>(Tabla contact_messages)<br/>Indexado con recordHash")]
+        S2 -->|3. Alerta Interna| E3["Correo Notificación Auditoría<br/>(webmaster@sdaichile.com)<br/>Bloque Evidencia Ley 21.719"]
+        S2 -->|4. Acuse Ciudadano| E4["Correo Comprobante Titular<br/>(Copia de texto, IP y UTC)<br/>Estándar de Transparencia"]
+    end
+
+    subgraph Security["Capa de Aislamiento y Blindaje (.htaccess)"]
+        E1 -.-|403 Denied| SC1["Denegación total a .jsonl, .env, .log"]
+        E2 -.-|SQL Injection Protection| SC2["Consultas Preparadas PDO"]
+    end
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>3. Especificación Técnica de los Componentes y Mapeo Normativo</h2>
+        
+        <h3>A. Frontend: Congelamiento Criptográfico del Contexto de Aceptación</h3>
+        <p><strong>Componente:</strong> <code>src/components/Contact.astro</code> | <strong>Control ISO 27701:</strong> 7.2.2 <em>(Obtención y registro del consentimiento)</em>.</p>
+        <p>El checkbox <code>#consent</code> es estrictamente <strong>desmarcado por defecto</strong> (<em>Opt-in</em> inequívoco, prohibición legal de casillas premarcadas). Al activarse el evento <code>submit</code>, el script no solo envía los datos del contacto, sino que <strong>inyecta y congela</strong> en el objeto JSON cuatro metadatos inmutables de contexto:</p>
+        <pre><code>{
+  "consent": true,
+  "consentText": "Acepto la Política de Privacidad de SDAI Chile conforme a la Ley N° 21.719...",
+  "policyVersion": "2026-06-22",
+  "pageUrl": "https://sdaichile.com/#contacto"
+}</code></pre>
+        <p><em>Beneficio para el cliente B2B:</em> Si la empresa actualiza su política en 2027, los registros históricos conservan el texto exacto bajo el cual el ciudadano consintió en 2026.</p>
+
+        <h3>B. Backend: Resolución de Identidad y Validación de Doble Barrera</h3>
+        <p><strong>Componente:</strong> <code>public/contact.php</code> y <code>public/db.php</code> | <strong>Control ISO 27001/27701:</strong> 6.12.1 <em>(Protección de registros e IP)</em>.</p>
+        <ol>
+            <li><strong>Doble Validación:</strong> Aunque el navegador aplique <code>required</code>, el backend en PHP intercepta la petición y valida de forma independiente que <code>consentGiven === true</code>. Si es falso, aborta con <code>HTTP 400 Bad Request</code>.</li>
+            <li><strong>Resolución de IP tras Proxy/CDN:</strong> Implementa la función <code>sdai_client_ip()</code> que evalúa cabeceras <code>HTTP_CF_CONNECTING_IP</code> (Cloudflare) y <code>HTTP_X_FORWARDED_FOR</code> antes del <code>REMOTE_ADDR</code>, asegurando registrar la IP pública real del ciudadano.</li>
+            <li><strong>Estampilla de Tiempo Universal:</strong> Todo evento se sella usando <code>gmdate('Y-m-d\TH:i:s\Z')</code> en formato <strong>UTC (Tiempo Universal Coordinado)</strong>, eliminando distorsiones en auditorías internacionales o cambios de huso horario.</li>
+        </ol>
+    </section>
+
+    <section>
+        <h2>4. Las 4 Capas de Persistencia de Evidencia (Cadena de Custodia)</h2>
+        <p>Para garantizar la inmutabilidad y disponibilidad del respaldo probatorio ante la futura Agencia Nacional de Protección de Datos Personales, la solución persiste la información en <strong>4 mecanismos paralelos y autocontenidos</strong>:</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 22%;">Capa de Evidencia</th>
+                    <th style="width: 23%;">Tecnología / Destino</th>
+                    <th style="width: 40%;">Función Jurídico-Técnica (Ley N° 21.719 & ISO 27701)</th>
+                    <th style="width: 15%;">Inmutabilidad</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Capa 1: Bitácora SHA-256</strong></td>
+                    <td><code>consent_log.jsonl</code><br>(Archivo en servidor)</td>
+                    <td><strong>Integridad y Antimanipulación:</strong> Cada registro calcula su <code>hash</code> combinando el <code>prevHash</code> del bloque anterior más su contenido. Si se altera un carácter, la cadena matemática se rompe. Operación <em>Append-Only</em>.</td>
+                    <td>🟢 <strong>Extrema</strong><br>(Blockchain local)</td>
+                </tr>
+                <tr>
+                    <td><strong>Capa 2: Base de Datos Relacional</strong></td>
+                    <td>MySQL (<code>contact_messages</code>)<br>/ Prisma ORM</td>
+                    <td><strong>Gestión Operativa y Derechos ARCO:</strong> Almacena todos los campos normalizados + <code>recordHash</code>. Permite buscar rápidamente un lead, gestionar portabilidad, oposición o supresión de datos en el panel administrativo.</td>
+                    <td>🟡 <strong>Alta</strong><br>(Prepared PDO & hPanel)</td>
+                </tr>
+                <tr>
+                    <td><strong>Capa 3: Alerta Interna</strong></td>
+                    <td>Correo SMTP a<br><code>contacto@sdaichile.com</code></td>
+                    <td><strong>Respaldo Fuera de Banda:</strong> Envía de inmediato una copia con el bloque estructurado de evidencia al servidor de correo corporativo. Crea un historial ajeno al servidor web.</td>
+                    <td>🟢 <strong>Alta</strong><br>(Infraestructura SMTP independiente)</td>
+                </tr>
+                <tr>
+                    <td><strong>Capa 4: Acuse Ciudadano</strong></td>
+                    <td>Correo SMTP de<br>Confirmación al Titular</td>
+                    <td><strong>Transparencia (Art. 12°):</strong> Otorga al ciudadano su propio comprobante con fecha UTC, IP y el texto legal que aceptó. Demuestra buena fe comercial y reduce disputas de contacto no solicitado.</td>
+                    <td>🟢 <strong>Absoluta</strong><br>(En bandeja del titular)</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>5. Diseño del Modelo Relacional (Esquema SQL / Prisma)</h2>
+        <p>La estructura de base de datos está normalizada para correlacionar la información comercial del lead con los atributos técnicos forenses exigidos en auditorías ISO 27701:</p>
+        <pre><code>CREATE TABLE IF NOT EXISTS `contact_messages` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `name` VARCHAR(255) NOT NULL,                    -- Identificación del titular
+  `email` VARCHAR(255) NOT NULL,                   -- Canal principal / Identificador de datos
+  `message` TEXT NOT NULL,                         -- Consulta o solicitud original
+  `status` VARCHAR(50) NOT NULL DEFAULT 'PENDING', -- Estado PIMS (PENDING, CONTACTED, ARCHIVED)
+  `consentGiven` TINYINT(1) NOT NULL DEFAULT 0,    -- Flag explícito de Opt-In (1 = Otorgado)
+  `consentText` TEXT NULL,                         -- Literal exacto legal aceptado
+  `policyVersion` VARCHAR(50) NULL,                -- Versión de la Política (ej. "2026-06-22")
+  `ipAddress` VARCHAR(45) NULL,                    -- IP del cliente (Soporta IPv4 e IPv6)
+  `userAgent` VARCHAR(500) NULL,                   -- Huella digital del navegador / dispositivo
+  `originUrl` VARCHAR(500) NULL,                   -- Página desde donde se otorgó el consentimiento
+  `consentTimestampUtc` VARCHAR(30) NULL,          -- Estampilla de tiempo en formato UTC ISO 8601
+  `recordHash` VARCHAR(64) NULL,                   -- Enlace criptográfico con el Ledger JSONL (SHA-256)
+  `createdAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;</code></pre>
+    </section>
+
+    <section>
+        <h2>6. Controles de Seguridad Perimetral y Aislamiento (`.htaccess`)</h2>
+        <p>El cumplimiento normativo carece de validez si la infraestructura subyacente presenta vulnerabilidades que permitan la exfiltración o el borrado de evidencias. El sistema incorpora blindaje perimetral a nivel de servidor web Apache (`public/.htaccess`):</p>
+        <ol>
+            <li><strong>Aislamiento de Ficheros de Evidencia y Credenciales (Control ISO 27001 A.9.1 / A.12.4):</strong>
+                <pre><code>&lt;FilesMatch "\.(env|jsonl|log|sql)$"&gt;
+    Require all denied
+&lt;/FilesMatch&gt;</code></pre>
+                <p><em>Efecto:</em> Impide que cualquier atacante o escáner automatizado pueda descargar mediante la URL (<code>https://empresa.cl/consent_log.jsonl</code> o <code>/.env</code>) las bitácoras de auditoría, contraseñas de bases de datos o el historial de consentimientos. Retorna <code>403 Forbidden</code>.</p>
+            </li>
+            <li><strong>Cabeceras de Seguridad Hardened (HSTS y Anti-Clickjacking):</strong>
+                <ul>
+                    <li><code>Strict-Transport-Security (HSTS)</code>: Obliga a que la comunicación ocurra exclusivamente por canal cifrado TLS/HTTPS, impidiendo intercepciones mediante ataques <em>Man-in-the-Middle</em>.</li>
+                    <li><code>X-Frame-Options SAMEORIGIN</code>: Impide el secuestro de clic (<em>Clickjacking</em>), garantizando que el usuario no marque la casilla engañado dentro de un iframe invisible.</li>
+                </ul>
+            </li>
+        </ol>
+    </section>
+
+    <section>
+        <h2>7. Argumentario de Venta B2B: ¿Por qué una empresa debe contratar esta solución?</h2>
+        <p>Cuando ofrezcas o implementes esta arquitectura para clientes corporativos, utiliza estos <strong>5 pilares de rentabilidad y blindaje jurídico</strong>:</p>
+
+        <div class="callout">
+            <ul>
+                <li>🏛️ <strong>1. Blindaje ante Sanciones de la Ley N° 21.719:</strong> Las multas por infracciones a la ley chilena de datos personales alcanzan hasta las <strong>5.000 UTM (más de $330 millones de pesos chilenos)</strong>, e incluso el 2% a 4% de los ingresos anuales para reincidentes. Esta solución transforma un formulario web en una <strong>defensa legal irrefutable</strong>.</li>
+                <li>🔐 <strong>2. Certificación y Alineamiento ISO/IEC 27701:</strong> Si el cliente busca certificar o revalidar sus normas ISO 27001 / ISO 27701, este módulo aporta la evidencia directa para cerrar las auditorías de los controles <strong>7.2.1 (Identificación de base de licitud)</strong> y <strong>7.2.2 (Demostración de consentimiento)</strong> sin observaciones no conformes.</li>
+                <li>⚡ <strong>3. Cero Dependencia de Terceros y Cero Latencia (Sovereign Data):</strong> A diferencia de herramientas en la nube (Typeform, Supabase o HubSpot) donde los datos viajan por servidores en el extranjero (sujetos al Art. 26° de la ley), esta solución corre <strong>100% en el hosting local del cliente</strong>. Los datos nunca salen de su control.</li>
+                <li>⛓️ <strong>4. Auditoría Forense Criptográfica (Inmutabilidad demostrable):</strong> Ningún CRM tradicional entrega un <em>Hash SHA-256 encadenado</em> por lead. El hash del <code>consent_log.jsonl</code> demuestra matemáticamente ante un juez o perito que el registro está intacto desde el segundo del clic.</li>
+                <li>📈 <strong>5. Confianza Digital que aumenta la Conversión:</strong> El envío automático del comprobante bilateral al correo del usuario proyecta máxima seriedad, transparencia y modernidad corporativa.</li>
+            </ul>
+        </div>
+    </section>
+
+    <footer class="doc-footer">
+        <p>Documentación generada por el Equipo de Gobernanza y Arquitectura de Sistemas — SDAI Chile SpA (2026).</p>
+        <p>Prohibida su reproducción no autorizada. Todos los derechos reservados.</p>
+    </footer>
+
+    <!-- Mermaid CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({ 
+            startOnLoad: true, 
+            theme: 'default',
+            flowchart: { curve: 'basis', useMaxWidth: true }
+        });
+    </script>
+</body>
+</html>

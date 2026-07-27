@@ -49,6 +49,7 @@ CREATE TABLE IF NOT EXISTS `consent_logs` (
     `url_scanned` TEXT NOT NULL,
     `action` VARCHAR(50) NOT NULL DEFAULT 'AGREED_TO_POLICIES',
     `user_id` VARCHAR(255) NULL,
+    `email` VARCHAR(255) NULL,
     `policy_version` VARCHAR(20) NOT NULL DEFAULT 'v1.0',
     PRIMARY KEY (`id`),
     CONSTRAINT `fk_consent_user` FOREIGN KEY (`user_id`) REFERENCES `authorized_users` (`user_id`) ON DELETE SET NULL
@@ -69,4 +70,24 @@ CREATE TABLE IF NOT EXISTS `passkey_credentials` (
     UNIQUE KEY `uk_credential_id` (`credential_id`(255)),
     INDEX `idx_user_id` (`user_id`),
     CONSTRAINT `fk_passkey_user` FOREIGN KEY (`user_id`) REFERENCES `authorized_users` (`user_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------------------------
+-- 5. TABLA DE TOKENS OTP PARA ACCESO AL ESCÁNER (FLUJO EMAIL + TOKEN)
+-- ------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `scan_tokens` (
+    `id` VARCHAR(36) NOT NULL,
+    `email` VARCHAR(255) NOT NULL,
+    `domain` VARCHAR(255) NOT NULL,
+    `token_hash` VARCHAR(64) NOT NULL,
+    `used` TINYINT(1) NOT NULL DEFAULT 0,
+    `attempts` TINYINT NOT NULL DEFAULT 0,
+    `expires_at` DATETIME NOT NULL,
+    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `ip_origin` VARCHAR(45) NULL,
+    `user_agent` TEXT NULL,
+    PRIMARY KEY (`id`),
+    INDEX `idx_email` (`email`),
+    INDEX `idx_token_hash` (`token_hash`),
+    INDEX `idx_expires` (`expires_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
