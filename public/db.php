@@ -85,8 +85,8 @@ class Database {
             self::ensureSchema();
             return self::$pdo;
         } catch (PDOException $e) {
-            // En producción no exponer detalles técnicos sensibles
-            throw new Exception("Error de conexión a la base de datos.");
+            // Lanza el detalle al archivo de error log interno db_errors.log (que está protegido por .htaccess)
+            throw new Exception("Error de conexión a la base de datos [PDO]: " . $e->getMessage());
         }
     }
 
