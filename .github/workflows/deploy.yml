@@ -35,4 +35,4 @@ jobs:
           local-dir: ./dist/
           # Nota: public_html/ es el directorio por defecto en Hostinger para el dominio principal.
           # Si usas un subdominio o carpeta diferente, puedes cambiar esta ruta.
-          server-dir: ./public_html/
+          server-dir: ./
