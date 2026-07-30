@@ -1,0 +1,75 @@
+# ============================================================
+#  SDAI CHILE SpA — Configuración Consolidada de Seguridad (.htaccess)
+#  Integración Web Principal (Astro) + Plataforma /scan
+#  Cumplimiento Ley N° 21.719 — Art. 3, letra f (Principio de Seguridad)
+# ============================================================
+
+# ------------------------------------------------------------
+# 1. Redireccion HTTPS — PRIMERO (necesario para que HSTS funcione)
+# ------------------------------------------------------------
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Forzar HTTPS (HTTP → HTTPS permanente 301)
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# ------------------------------------------------------------
+# 2. Cabeceras HTTP de Seguridad (Security Headers)
+#    Nota: HSTS solo se envía bajo HTTPS — redireccion forzada arriba
+# ------------------------------------------------------------
+<IfModule mod_headers.c>
+    # HSTS: Fuerza conexiones HTTPS por 2 años + subdominios + preload list
+    Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+    # Variante para Hostinger con proxy Nginx (por si acaso)
+    Header set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" env=HTTPS
+
+    # Anti-Clickjacking
+    Header always set X-Frame-Options "SAMEORIGIN"
+
+    # Anti-MIME Sniffing
+    Header always set X-Content-Type-Options "nosniff"
+
+    # Referrer Policy
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+    # Permissions Policy
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+
+    # XSS Protection (legacy browsers)
+    Header always set X-XSS-Protection "1; mode=block"
+
+    # Content Security Policy básico
+    Header always set Content-Security-Policy "upgrade-insecure-requests"
+</IfModule>
+
+# ------------------------------------------------------------
+# 3. Protección de Archivos Sensibles
+# ------------------------------------------------------------
+<FilesMatch "\.(env|jsonl|log|sql|ini|pem|key)$">
+    Require all denied
+</FilesMatch>
+
+# Bloquear acceso a directorio lib/ directamente
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Bloqueo de acceso directo a librerías PHP
+    RewriteRule ^lib(/.*)?$ - [F,L]
+    RewriteRule ^scan/lib(/.*)?$ - [F,L]
+
+    # Exclusión para la plataforma /scan
+    RewriteCond %{REQUEST_URI} ^/scan(/.*)?$ [NC,OR]
+    RewriteCond %{HTTP_HOST} ^scan\.sdaichile\.com$ [NC]
+    RewriteRule ^ - [L]
+
+    # Enrutamiento PHP sin extensión
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME}.php -f
+    RewriteRule ^(.*)$ $1.php [L,QSA]
+</IfModule>
