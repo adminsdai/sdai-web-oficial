@@ -1,94 +1,76 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
-import Card from '../components/Card.astro';
 import Contact from '../components/Contact.astro';
 
-const pillars = [
+const benefits = [
 	{
-		title: "Gobierno de Datos",
-		body: "Aplicamos el framework DAMA-DMBOK2 para asegurar que tu activo más valioso sea íntegro, disponible y escalable.",
-		icon: "/images/data.png",
-		href: "/data"
+		title: "Alineación Estratégica",
+		body: "Aseguramos que las capacidades desarrolladas conecten directamente con los objetivos de negocio y la propuesta de valor.",
+		number: "01"
 	},
 	{
-		title: "Ciberseguridad ISO",
-		body: "Bajo la norma ISO 27001:2022, diseñamos perímetros de seguridad que protegen la arquitectura de datos.",
-		icon: "/images/security.png",
-		href: "/seguridad"
+		title: "Gobierno del Dato",
+		body: "Establecemos políticas y roles claros para que los datos sean un activo confiable, disponible y gobernable.",
+		number: "02"
 	},
 	{
-		title: "IA Agnóstica",
-		body: "Implementamos soluciones de IA sobre una base segura y estructurada, transformando datos en decisiones.",
-		icon: "/images/ia.png",
-		href: "/ai"
+		title: "Privacidad",
+		body: "Integramos el cumplimiento normativo (ISO 27701) como un diferenciador que genera confianza en el mercado.",
+		number: "03"
 	},
 	{
-		title: "Privacidad ISO 27701",
-		body: "Implementamos gestión de privacidad certificable bajo ISO 27701 y Ley N° 21.719, el diferenciador estratégico del mercado chileno.",
-		icon: "/images/privacy.png",
-		href: "/privacidad",
-		isNew: true
+		title: "Ciberseguridad",
+		body: "Diseñamos arquitecturas resilientes para proteger la información crítica bajo estándares internacionales.",
+		number: "04"
+	},
+	{
+		title: "IA Responsable",
+		body: "Implementamos inteligencia artificial sobre bases sólidas, asegurando trazabilidad, ética y resultados medibles.",
+		number: "05"
 	}
 ];
 ---
 
-<Layout title="SDAI CHILE | Decisiones Estratégicas e IA">
+<Layout title="SDAI CHILE | Desarrollo de Capacidades Estratégicas">
 	<div class="grid-bg"></div>
 	<main>
 		<Hero />
 		
-		<section id="problem">
+		<section id="problema">
 			<div class="container">
 				<div class="problem-grid">
 					<div class="problem-text">
-						<span class="section-label">Desafío</span>
-						<h2 class="text-gradient">El problema no es la tecnología</h2>
-						<p>La mayoría de las organizaciones ya cuentan con sistemas y datos. Sin embargo, enfrentan desafíos que impiden tomar decisiones con confianza.</p>
-						<div class="model-image glass">
-							<img src="/images/modelo_sdai.png" alt="Modelo SDAI" />
-						</div>
+						<span class="section-label">El Problema Oculto</span>
+						<h2 class="text-gradient">¿Por qué fracasan tantos programas de transformación?</h2>
+						<p>Durante los últimos veinte años las organizaciones han invertido millones en proyectos tecnológicos, implementaciones normativas y programas de transformación. Sin embargo, muchas siguen enfrentando los mismos problemas: decisiones inconsistentes, baja adopción, dificultades para integrar iniciativas y resultados que no perduran.</p>
+						<p class="highlight-text">El problema no es la falta de tecnología ni de estándares. <strong>El problema es la ausencia de capacidades organizacionales desarrolladas de forma coherente con la estrategia.</strong></p>
 					</div>
-					<div class="problem-items">
-						<div class="p-item glass">
-							<span class="p-number">01</span>
-							<div class="p-content">
-								<h3>Datos sin control</h3>
-								<p>Falta de responsables y gobernanza clara sobre la información.</p>
-							</div>
-						</div>
-						<div class="p-item glass">
-							<span class="p-number">02</span>
-							<div class="p-content">
-								<h3>Riesgos invisibles</h3>
-								<p>Brechas de seguridad que comprometen la integridad del negocio.</p>
-							</div>
-						</div>
-						<div class="p-item glass">
-							<span class="p-number">03</span>
-							<div class="p-content">
-								<h3>IA sin resultados</h3>
-								<p>Implementaciones que no escalan por falta de cimientos sólidos.</p>
-							</div>
+					<div class="problem-visual glass">
+						<div class="stat-box">
+							<span class="stat-number">70%</span>
+							<p>De las transformaciones digitales no alcanzan sus objetivos por falta de capacidades integradas.</p>
 						</div>
 					</div>
 				</div>
 			</div>
 		</section>
 
-		<section id="framework" class="pillars-section">
+		<section id="solucion" class="solution-section">
 			<div class="container">
 				<div class="section-header">
-						<span class="section-label">Estructura</span>
-						<h2 class="section-title text-gradient">El Framework SDAI: 4 Pilares Estratégicos</h2>
+						<span class="section-label">Nuestra Solución</span>
+						<h2 class="section-title text-gradient">SDAI Trust Framework™</h2>
+						<p class="section-subtitle">Ayudamos a las organizaciones a desarrollar las capacidades estratégicas que necesitan para ejecutar su estrategia con confianza.</p>
 				</div>
-				<div class="pillars-grid">
-					{pillars.map(pilar => (
-						<a href={pilar.href} class={`pilar-card-wrapper ${pilar.isNew ? 'pilar-new' : ''}`}>
-							<img src={pilar.icon} alt={pilar.title} class="pilar-img" />
-							{pilar.isNew && <span class="pilar-badge-new">Nuevo</span>}
-							<Card title={pilar.title} body={pilar.body} />
-						</a>
+				
+				<div class="benefits-grid">
+					{benefits.map(benefit => (
+						<div class="benefit-card glass">
+							<span class="b-number">{benefit.number}</span>
+							<h3 class="b-title">{benefit.title}</h3>
+							<p class="b-body">{benefit.body}</p>
+						</div>
 					))}
 				</div>
 			</div>
@@ -127,148 +109,159 @@ const pillars = [
 	.section-header {
 		text-align: center;
 		margin-bottom: 80px;
+		max-width: 800px;
+		margin-left: auto;
+		margin-right: auto;
 	}
 
 	.section-title {
 		font-size: clamp(2.5rem, 6vw, 4rem);
 		font-weight: 800;
+		margin-bottom: 20px;
+	}
+	
+	.section-subtitle {
+		font-size: 1.25rem;
+		color: var(--sdai-text-dim);
+		line-height: 1.6;
 	}
 
 	/* Problem Section */
 	.problem-grid {
 		display: grid;
-		grid-template-columns: 1.2fr 0.8fr;
+		grid-template-columns: 1.3fr 0.7fr;
 		gap: 80px;
-		align-items: flex-start;
+		align-items: center;
 	}
 
 	.problem-text h2 {
-		font-size: 3.5rem;
+		font-size: clamp(2.2rem, 5vw, 3.5rem);
 		margin-bottom: 24px;
+		line-height: 1.1;
 	}
 
 	.problem-text p {
-		font-size: 1.2rem;
+		font-size: 1.15rem;
 		color: var(--sdai-text-dim);
-		line-height: 1.7;
-		margin-bottom: 40px;
+		line-height: 1.8;
+		margin-bottom: 24px;
+	}
+	
+	.highlight-text {
+		border-left: 4px solid var(--sdai-primary);
+		padding-left: 24px;
+		font-size: 1.25rem !important;
+		color: var(--sdai-text) !important;
+		background: linear-gradient(90deg, rgba(0,163,255,0.1) 0%, transparent 100%);
+		padding-top: 12px;
+		padding-bottom: 12px;
+		border-radius: 0 8px 8px 0;
 	}
 
-	.model-image {
-		padding: 20px;
+	.problem-visual {
+		padding: 40px;
 		border-radius: 24px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		text-align: center;
+		background: radial-gradient(circle at 50% 50%, rgba(0, 163, 255, 0.08), transparent 80%);
 	}
-
-	.model-image img {
-		width: 100%;
-		height: auto;
-		border-radius: 12px;
-	}
-
-	.problem-items {
+	
+	.stat-box {
 		display: flex;
 		flex-direction: column;
-		gap: 24px;
+		gap: 16px;
 	}
-
-	.p-item {
-		padding: 32px;
-		border-radius: 24px;
-		display: flex;
-		gap: 24px;
-		transition: all 0.3s ease;
-	}
-
-	.p-item:hover {
-		border-color: var(--sdai-primary);
-		background: rgba(0, 163, 255, 0.05);
-	}
-
-	.p-number {
+	
+	.stat-number {
 		font-family: 'Sora', sans-serif;
-		font-size: 1.5rem;
+		font-size: 5rem;
 		font-weight: 800;
 		color: var(--sdai-primary);
-		opacity: 0.5;
+		line-height: 1;
+		text-shadow: 0 0 40px rgba(0,163,255,0.4);
 	}
-
-	.p-content h3 {
-		font-size: 1.25rem;
-		margin-bottom: 8px;
-	}
-
-	.p-content p {
-		color: var(--sdai-text-dim);
+	
+	.stat-box p {
+		font-size: 1.1rem;
+		color: var(--sdai-text);
 		margin: 0;
-		font-size: 0.95rem;
 	}
 
-	/* Pillars Section */
-	.pillars-section {
-		background: radial-gradient(circle at 50% 50%, rgba(0, 163, 255, 0.05), transparent 70%);
+	/* Solution Section */
+	.solution-section {
+		background: radial-gradient(circle at 50% 0%, rgba(0, 163, 255, 0.05), transparent 70%);
 	}
 
-	.pillars-grid {
+	.benefits-grid {
 		display: grid;
-		grid-template-columns: repeat(4, 1fr);
+		grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
 		gap: 32px;
 	}
 
-	.pilar-card-wrapper {
+	.benefit-card {
+		padding: 40px 32px;
+		border-radius: 24px;
 		display: flex;
 		flex-direction: column;
-		gap: 20px;
-		text-decoration: none;
+		gap: 16px;
+		transition: all 0.3s ease;
 		position: relative;
-		transition: transform 0.3s ease;
+		overflow: hidden;
 	}
 
-	.pilar-card-wrapper:hover {
-		transform: translateY(-6px);
+	.benefit-card:hover {
+		transform: translateY(-8px);
+		border-color: rgba(0, 163, 255, 0.3);
+		box-shadow: 0 10px 40px rgba(0, 163, 255, 0.1);
 	}
-
-	.pilar-new {
-		position: relative;
-	}
-
-	.pilar-badge-new {
+	
+	.benefit-card::before {
+		content: '';
 		position: absolute;
-		top: 10px;
-		right: 10px;
-		background: linear-gradient(135deg, #00D4AA, #009977);
-		color: #020617;
-		font-size: 0.7rem;
-		font-weight: 800;
-		padding: 4px 10px;
-		border-radius: 100px;
-		text-transform: uppercase;
-		letter-spacing: 0.5px;
-		z-index: 10;
-	}
-
-	.pilar-img {
+		top: 0;
+		left: 0;
 		width: 100%;
-		height: 250px;
-		object-fit: contain;
-		filter: drop-shadow(0 0 20px rgba(0, 163, 255, 0.2));
+		height: 4px;
+		background: var(--sdai-primary);
+		transform: scaleX(0);
+		transform-origin: left;
+		transition: transform 0.4s ease;
+	}
+	
+	.benefit-card:hover::before {
+		transform: scaleX(1);
 	}
 
-	@media (max-width: 1200px) {
-		.pillars-grid {
-			grid-template-columns: repeat(2, 1fr);
-		}
+	.b-number {
+		font-family: 'Sora', sans-serif;
+		font-size: 2rem;
+		font-weight: 800;
+		color: var(--sdai-primary);
+		opacity: 0.3;
+		margin-bottom: 8px;
+	}
+
+	.b-title {
+		font-size: 1.4rem;
+		font-weight: 700;
+		color: var(--sdai-text);
+	}
+
+	.b-body {
+		color: var(--sdai-text-dim);
+		margin: 0;
+		font-size: 1rem;
+		line-height: 1.6;
 	}
 
 	@media (max-width: 1024px) {
 		.problem-grid {
 			grid-template-columns: 1fr;
 		}
-		.problem-text h2 { font-size: 2.5rem; }
-	}
-
-	@media (max-width: 600px) {
-		.pillars-grid {
-			grid-template-columns: 1fr;
+		.problem-visual {
+			padding: 60px 40px;
 		}
 	}
 </style>
